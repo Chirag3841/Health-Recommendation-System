@@ -339,44 +339,51 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function assessHealthRisk(person) {
-        let riskScore = 0;
-        
-        // Blood Pressure risk
-        if (person.bloodPressure < 90) riskScore += 1;
-        else if (person.bloodPressure > 120 && person.bloodPressure <= 140) riskScore += 2;
-        else if (person.bloodPressure > 140) riskScore += 3;
-        
-        // Sugar Level risk
-        if (person.sugarLevel < 70) riskScore += 1;
-        else if (person.sugarLevel > 100 && person.sugarLevel <= 126) riskScore += 2;
-        else if (person.sugarLevel > 126) riskScore += 3;
-        
-        // BMI risk
-        if (person.bmi < 18.5) riskScore += 1;
-        else if (person.bmi > 24.9 && person.bmi <= 30) riskScore += 2;
-        else if (person.bmi > 30) riskScore += 3;
-        
-        // Age risk
-        if (person.age > 50) riskScore += 1;
-        
-        // Determine risk level
-        let level, message, percentage;
-        if (riskScore <= 3) {
-            level = 'Low';
-            message = 'Your health risk is relatively low. Maintain your healthy habits and regular check-ups.';
-            percentage = 25;
-        } else if (riskScore <= 6) {
-            level = 'Medium';
-            message = 'You have moderate health risks. Consider lifestyle changes and consult a healthcare provider.';
-            percentage = 50;
-        } else {
-            level = 'High';
-            message = 'You have significant health risks. Please consult a healthcare provider as soon as possible.';
-            percentage = 75;
+            if (!person || isNaN(person.bloodPressure) || isNaN(person.sugarLevel) || isNaN(person.bmi) || isNaN(person.age) ||
+                person.bloodPressure <= 0 || person.sugarLevel <= 0 || person.bmi <= 0 || person.age < 0) {
+                return { level: 'Invalid', message: 'Invalid or missing health metrics provided.', percentage: 0 };
+            }
+
+            let riskScore = 0;
+
+            // Blood Pressure risk
+            if (person.bloodPressure < 60) riskScore += 3;
+            else if (person.bloodPressure < 90) riskScore += 1;
+            else if (person.bloodPressure > 120 && person.bloodPressure <= 140) riskScore += 2;
+            else if (person.bloodPressure > 140) riskScore += 3;
+
+            // Sugar Level risk
+            if (person.sugarLevel < 54) riskScore += 3;
+            else if (person.sugarLevel < 70) riskScore += 1;
+            else if (person.sugarLevel > 100 && person.sugarLevel <= 126) riskScore += 2;
+            else if (person.sugarLevel > 126) riskScore += 3;
+
+            // BMI risk
+            if (person.bmi < 18.5) riskScore += 1;
+            else if (person.bmi > 24.9 && person.bmi <= 30) riskScore += 2;
+            else if (person.bmi > 30) riskScore += 3;
+
+            // Age risk
+            if (person.age > 50) riskScore += 1;
+
+            // Determine risk level
+            let level, message, percentage;
+            if (riskScore <= 3) {
+                level = 'Low';
+                message = 'Your health risk is relatively low. Maintain your healthy habits and regular check-ups.';
+                percentage = 25;
+            } else if (riskScore <= 6) {
+                level = 'Medium';
+                message = 'You have moderate health risks. Consider lifestyle changes and consult a healthcare provider.';
+                percentage = 50;
+            } else {
+                level = 'High';
+                message = 'You have significant health risks. Please consult a healthcare provider as soon as possible.';
+                percentage = riskScore >= 8 ? 95 : 75;
+            }
+
+            return { level, message, percentage };
         }
-        
-        return { level, message, percentage };
-    }
 
     function getNutritionTips(person) {
         const tips = [];
